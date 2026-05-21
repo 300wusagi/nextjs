@@ -6,7 +6,16 @@ const KV_KEY = 'pftrack_data';
 // fromEnv() 自动读取 UPSTASH_REDIS_REST_URL 和 UPSTASH_REDIS_REST_TOKEN
 const redis = Redis.fromEnv();
 
-export async function GET() {
+export async function GET(request: Request) {
+  const envToken = process.env.API_TOKEN;
+  if (envToken) {
+    const { searchParams } = new URL(request.url);
+    const token = searchParams.get('token');
+    if (token !== envToken) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+  }
+
   try {
     const data = await redis.get(KV_KEY);
     if (!data) {
